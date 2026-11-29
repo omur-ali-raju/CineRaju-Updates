@@ -87,15 +87,23 @@ if (Test-Path $cfgPath) {
     $pushNow = Read-Host "Push updated app-version.json to GitHub ($($cfg.owner)/$($cfg.repo))? (Y/n)"
     if ([string]::IsNullOrWhiteSpace($pushNow) -or $pushNow.Trim().ToLower() -in @("y", "yes")) {
         Push-Location $deployRoot
+        $prevEap = $ErrorActionPreference
+        $ErrorActionPreference = "Continue"
         try {
-            & git add app-version.json
-            & git commit -m "Update app-version.json metadata (v$($updated.latest_version_name))"
-            & git push origin $branch
+            & git fetch origin $branch 2>&1 | Out-Null
+            if ($LASTEXITCODE -eq 0) {
+                & git reset --mixed "origin/$branch" 2>&1 | Out-Null
+            }
+            [System.IO.File]::WriteAllText($manifestPath, $prettyJson, (New-Object System.Text.UTF8Encoding($false)))
+            & git add -f app-version.json 2>&1 | Out-Null
+            & git commit -m "Update app-version.json metadata (v$($updated.latest_version_name))" 2>&1 | Out-Null
+            & git push origin $branch 2>&1 | Out-Null
             if ($LASTEXITCODE -eq 0) {
                 Write-Host "[OK] Pushed app-version.json to GitHub!" -ForegroundColor Green
                 Write-Host "Public JSON URL: $($cfg.raw_json_url)" -ForegroundColor Cyan
             }
         } finally {
+            $ErrorActionPreference = $prevEap
             Pop-Location
         }
     }

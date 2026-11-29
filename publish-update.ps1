@@ -235,18 +235,25 @@ $notesBody = "## CineRaju Android v$VersionName (Build $VersionCode)`n`n### What
 $releaseCreated = $false
 try {
     Write-Log "[INFO] Creating GitHub Release '$tag' and uploading APK asset..." "Cyan"
-    & gh release create $tag $tempAssetPath `
+    $prevGhEap = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
+    $ghOut = & gh release create $tag $tempAssetPath `
         --repo $fullRepo `
         --target $branch `
         --title "CineRaju v$VersionName (Build $VersionCode)" `
-        --notes $notesBody
-    if ($LASTEXITCODE -ne 0) {
-        throw "GitHub Release creation or APK asset upload failed."
+        --notes $notesBody 2>&1
+    $ghExit = $LASTEXITCODE
+    $ErrorActionPreference = $prevGhEap
+    if ($ghExit -ne 0) {
+        throw "GitHub Release creation or APK asset upload failed: $ghOut"
     }
     $releaseCreated = $true
 
     # Query actual asset download URL from GitHub API
+    $prevGhEap = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
     $actualUrl = (& gh release view $tag --repo $fullRepo --json assets --jq ".assets[0].url" 2>$null)
+    $ErrorActionPreference = $prevGhEap
     if (-not [string]::IsNullOrWhiteSpace($actualUrl) -and $actualUrl.StartsWith("https://")) {
         $newManifest.apk_url = $actualUrl.Trim()
         $prettyJson = ($newManifest | ConvertTo-Json -Depth 4) + "`n"
@@ -257,18 +264,27 @@ try {
     [System.IO.File]::WriteAllText($manifestPath, $prettyJson, (New-Object System.Text.UTF8Encoding($false)))
 
     Push-Location $deployRoot
+    $prevEap = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
     try {
-        & git add app-version.json
-        & git commit -m "Release CineRaju v$VersionName (code $VersionCode)"
+        & git fetch origin $branch 2>&1 | Out-Null
+        if ($LASTEXITCODE -eq 0) {
+            & git reset --mixed "origin/$branch" 2>&1 | Out-Null
+        }
+        # Re-write manifest after reset to guarantee latest content
+        [System.IO.File]::WriteAllText($manifestPath, $prettyJson, (New-Object System.Text.UTF8Encoding($false)))
+        & git add -f app-version.json 2>&1 | Out-Null
+        & git commit -m "Release CineRaju v$VersionName (code $VersionCode)" 2>&1 | Out-Null
         if ($LASTEXITCODE -ne 0) {
             throw "Git commit of app-version.json failed."
         }
-        & git push -u origin $branch
+        & git push -u origin $branch 2>&1 | Out-Null
         if ($LASTEXITCODE -ne 0) {
             throw "Git push to origin/$branch failed."
         }
         Write-Log "[OK] Committed and pushed app-version.json to $fullRepo ($branch)." "Green"
     } finally {
+        $ErrorActionPreference = $prevEap
         Pop-Location
     }
 } catch {

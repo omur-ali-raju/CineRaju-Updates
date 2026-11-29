@@ -110,28 +110,34 @@ if ($repoInfo.defaultBranchRef -and $repoInfo.defaultBranchRef.name) {
 
 # 5. Initialize local git workspace cleanly (ONLY inside CineRaju-GitHub-Deployment)
 Push-Location $deployRoot
+$prevEap = $ErrorActionPreference
+$ErrorActionPreference = "Continue"
 try {
     $remoteUrl = "https://github.com/$fullRepo.git"
     if (-not (Test-Path (Join-Path $deployRoot ".git"))) {
-        & git init -b $branch | Out-Null
-        & git remote add origin $remoteUrl
+        & git init -b $branch 2>&1 | Out-Null
+        & git remote add origin $remoteUrl 2>&1 | Out-Null
         Write-Log "[OK] Initialized local Git workspace with remote $remoteUrl" "Green"
     } else {
         $curRemote = (& git remote get-url origin 2>$null)
         if ($curRemote -ne $remoteUrl) {
-            & git remote set-url origin $remoteUrl
+            & git remote set-url origin $remoteUrl 2>&1 | Out-Null
         }
         Write-Log "[OK] Updated Git remote origin to $remoteUrl" "Green"
     }
 
-    # Fetch remote main if it exists (safe, non-destructive)
-    & git fetch origin $branch 2>$null | Out-Null
+    # Fetch remote branch safely (git writes normal progress to stderr in PS 5.1)
+    & git fetch origin $branch 2>&1 | Out-Null
     if ($LASTEXITCODE -eq 0) {
-        # Ensure local branch tracks origin/main without wiping local app-version.json
-        & git checkout -B $branch 2>$null | Out-Null
-        Write-Log "[OK] Connected to remote branch '$branch'." "Green"
+        & git checkout -B $branch 2>&1 | Out-Null
+        & git reset --mixed "origin/$branch" 2>&1 | Out-Null
+        Write-Log "[OK] Connected and synced with remote branch '$branch'." "Green"
+    } else {
+        & git checkout -B $branch 2>&1 | Out-Null
+        Write-Log "[OK] Prepared local branch '$branch'." "Green"
     }
 } finally {
+    $ErrorActionPreference = $prevEap
     Pop-Location
 }
 
