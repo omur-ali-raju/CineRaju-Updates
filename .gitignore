@@ -1,0 +1,11 @@
+# Never commit APK binaries, keystores, secrets, or local deployment scripts/logs into Git
+*.apk
+*.aab
+*.jks
+*.keystore
+*.token
+.env
+logs/
+repo-config.json
+*.ps1
+SETUP-GUIDE-BANGLA.md
