@@ -1,11 +1,9 @@
 {
-    "latest_version_code":  7,
-    "latest_version_name":  "1.4.1",
-    "min_supported_version_code":  1,
-    "mandatory":  true,
-    "apk_url":  "https://github.com/omur-ali-raju/CineRaju-Updates/releases/download/v1.4.1-b7/CineRaju-v1.4.1-b7.apk",
-    "sha256":  "9855a1ae2f0c9341c37b4fb348a04454b955de27bc4e08f50f488fa5caddf253",
-    "release_notes":  [
-                          "Performance improvements and bug fixes"
-                      ]
+    "latest_version_code": 7,
+    "latest_version_name": "1.4.1",
+    "min_supported_version_code": 1,
+    "mandatory": false,
+    "apk_url": "https://github.com/omur-ali-raju/CineRaju-Updates/releases/download/v1.4.1-b7/CineRaju-v1.4.1-b7-8c269a1b.apk",
+    "sha256": "9855a1ae2f0c9341c37b4fb348a04454b955de27bc4e08f50f488fa5caddf253",
+    "release_notes": []
 }
