@@ -1,11 +1,9 @@
 {
-    "latest_version_code":  16,
-    "latest_version_name":  "2.1.1",
-    "min_supported_version_code":  1,
-    "mandatory":  false,
-    "apk_url":  "https://github.com/omur-ali-raju/CineRaju-Updates/releases/download/v2.1.1-b16/CineRaju-v2.1.1-b16.apk",
-    "sha256":  "55e3ef0aeff2a95a566898c1228a6d842df1630e159a3712741d085398b0f21f",
-    "release_notes":  [
-                          "Performance improvements and bug fixes"
-                      ]
+    "latest_version_code": 15,
+    "latest_version_name": "2.1.0",
+    "min_supported_version_code": 1,
+    "mandatory": false,
+    "apk_url": "https://github.com/omur-ali-raju/CineRaju-Updates/releases/download/v2.1.0-b15/CineRaju-v2.1.0-b15-a6006f27.apk",
+    "sha256": "b7f6d9bfbf7ba15a5efdef697fdfb7de1a2a00cc2ffae4178306f965c59fa800",
+    "release_notes": []
 }
