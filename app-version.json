@@ -1,10 +1,10 @@
 {
-    "latest_version_code": 33,
-    "latest_version_name": "2.8.2",
+    "latest_version_code": 34,
+    "latest_version_name": "2.8.3",
     "min_supported_version_code": 1,
     "mandatory": false,
-    "apk_url": "https://github.com/omur-ali-raju/CineRaju-Updates/releases/download/v2.8.2-b33/CineRaju-v2.8.2-b33-7df52c12.apk",
-    "sha256": "1b92daa6079b9a4713bf759b3613b62413898f0b1c86331ad1253b7a63484407",
+    "apk_url": "https://github.com/omur-ali-raju/CineRaju-Updates/releases/download/v2.8.3-b34/CineRaju-v2.8.3-b34-b57f043d.apk",
+    "sha256": "761f71c9e761c1fb01240bf5a6e0874be7ff1d1d48ca32091b42e2ee1c864acd",
     "release_notes": [
         "TV Playlist Update"
     ]
